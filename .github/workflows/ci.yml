@@ -14,8 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Pinned: the check must not change meaning when a runner image updates.
+      # Keep this version in step with CONTRIBUTING.md.
       - name: Install clang-format
-        run: sudo apt-get update && sudo apt-get install -y clang-format
+        run: pip install 'clang-format==23.1.5'
       - name: Check formatting
         run: make format-check
 

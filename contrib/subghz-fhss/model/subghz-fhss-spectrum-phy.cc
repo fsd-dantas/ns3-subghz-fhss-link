@@ -3,10 +3,10 @@
  *
  * NOT YET IMPLEMENTED.
  *
- * The declarations in subghz-fhss-spectrum-phy.h fix the intended interface of SubGhzFhssSpectrumPhy so that the
- * module's structure, build and test harness can be reviewed before the behaviour is
- * written. Every entry point below aborts rather than returning a plausible value: a
- * half-built model that runs is worse than one that refuses to.
+ * The declarations in subghz-fhss-spectrum-phy.h fix the intended interface of
+ * SubGhzFhssSpectrumPhy so that the module's structure, build and test harness can be reviewed
+ * before the behaviour is written. Every entry point below aborts rather than returning a plausible
+ * value: a half-built model that runs is worse than one that refuses to.
  */
 
 #include "subghz-fhss-spectrum-phy.h"

@@ -28,7 +28,10 @@ what is reproduced in terms of observable link behaviour.
 
 The module follows ns-3 coding conventions so that parts of it can be offered upstream:
 
-- `clang-format` with the ns-3 configuration; run it before opening a pull request
+- `clang-format` with the ns-3 configuration in `.clang-format`; run `make format`
+  before opening a pull request. Continuous integration pins **clang-format 23.1.5**
+  (`pip install 'clang-format==23.1.5'`); other versions format differently, so use
+  that one or expect the check to disagree with you
 - Doxygen comments on every public class and method
 - Prefer `NS_ABORT_MSG_IF` with a message naming the offending input over a silent default
 - New behaviour comes with a test case in `contrib/subghz-fhss/test/`

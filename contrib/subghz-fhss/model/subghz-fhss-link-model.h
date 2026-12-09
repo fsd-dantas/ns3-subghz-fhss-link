@@ -55,21 +55,21 @@ struct SubGhzFhssLinkModel
     std::string linkModelId;
 
     // --- Modem and receiver ---
-    double rateBps{0};         //!< Modem rate at the declared operating point
-    double sensitivityDbm{0};  //!< Receiver sensitivity at that rate
-    double txPowerDbm{0};      //!< Conducted transmit power
+    double rateBps{0};        //!< Modem rate at the declared operating point
+    double sensitivityDbm{0}; //!< Receiver sensitivity at that rate
+    double txPowerDbm{0};     //!< Conducted transmit power
 
     // --- Frame timing ---
-    Time mediumAccess;         //!< Coordinated access delay charged per frame
-    Time phyOverhead;          //!< Preamble and synchronisation per frame
-    Time ack;                  //!< Acknowledgement, charged on failure as well
+    Time mediumAccess; //!< Coordinated access delay charged per frame
+    Time phyOverhead;  //!< Preamble and synchronisation per frame
+    Time ack;          //!< Acknowledgement, charged on failure as well
     uint32_t macOverheadBytes{0};
 
     // --- Hopping ---
-    Time dwell;                //!< Residence time on one channel
-    Time dwellPhase;           //!< Phase of dwell boundaries relative to time zero
-    Time synthesiserGuard;     //!< Dead time at the start of each dwell
-    std::vector<uint32_t> hopSet; //!< Channel indices, in hopping order
+    Time dwell;                             //!< Residence time on one channel
+    Time dwellPhase;                        //!< Phase of dwell boundaries relative to time zero
+    Time synthesiserGuard;                  //!< Dead time at the start of each dwell
+    std::vector<uint32_t> hopSet;           //!< Channel indices, in hopping order
     std::vector<uint32_t> excludedChannels; //!< Channels withheld from the hop set
 
     // --- Error model ---
@@ -82,17 +82,17 @@ struct SubGhzFhssLinkModel
     uint32_t queuePackets{0};
     bool fifoArbitration{false};
     uint32_t fragmentThresholdBytes{0};
-    Time staleTimeout;                 //!< Zero disables discard by waiting time
+    Time staleTimeout; //!< Zero disables discard by waiting time
 
     // --- Concatenation ---
-    uint32_t concatenationQueue{1};    //!< 1 disables concatenation
+    uint32_t concatenationQueue{1}; //!< 1 disables concatenation
     uint32_t concatenationMaxBytes{0};
     uint32_t concatenationSubheaderBytes{0};
 
     // --- Store-and-forward relaying ---
     Time relayDelayMin;
     Time relayDelayMax;
-    bool relaySlotted{false};          //!< True: forward in the level's own opportunity
+    bool relaySlotted{false}; //!< True: forward in the level's own opportunity
     std::vector<Time> relaySlotOffsets;
 
     /**
