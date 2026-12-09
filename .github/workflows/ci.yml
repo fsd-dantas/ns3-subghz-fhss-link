@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: Check formatting
+        run: make format-check
+
+  citation:
+    name: Citation metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install cffconvert
+      - run: cffconvert --validate
+
+  # The ns-3 build job is deliberately absent while the model is a skeleton: the
+  # library has declared interfaces without definitions and will not link, and a
+  # permanently red job teaches a team to ignore red jobs. Enable it in the same pull
+  # request that makes the module link, with:
+  #
+  #   - clone ns-3 at the pinned release
+  #   - cp -r contrib/subghz-fhss "$NS3_DIR/contrib/"
+  #   - ./ns3 configure --enable-tests --enable-examples && ./ns3 build
+  #   - ./test.py -s subghz-fhss

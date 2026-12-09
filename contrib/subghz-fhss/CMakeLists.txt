@@ -1,0 +1,25 @@
+build_lib(
+  LIBNAME subghz-fhss
+  SOURCE_FILES
+    model/subghz-fhss-link-model.cc
+    model/fhss-hop-sequence.cc
+    model/subghz-fhss-spectrum-value-helper.cc
+    model/subghz-fhss-spectrum-phy.cc
+    model/subghz-fhss-net-device.cc
+    helper/subghz-fhss-helper.cc
+  HEADER_FILES
+    model/subghz-fhss-link-model.h
+    model/fhss-hop-sequence.h
+    model/subghz-fhss-spectrum-value-helper.h
+    model/subghz-fhss-spectrum-phy.h
+    model/subghz-fhss-net-device.h
+    helper/subghz-fhss-helper.h
+  LIBRARIES_TO_LINK
+    ${libcore}
+    ${libnetwork}
+    ${libspectrum}
+    ${libpropagation}
+    ${libmobility}
+  TEST_SOURCES
+    test/subghz-fhss-test-suite.cc
+)

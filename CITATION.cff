@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "ns3-subghz-fhss-link: a spectrum-level ns-3 model of a sub-GHz frequency-hopping link"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: "Dantas"
+    given-names: "Fernando Sabino"
+    affiliation: "Pontifícia Universidade Católica do Paraná (PUCPR)"
+abstract: >-
+  An ns-3 contrib module providing a spectrum-level, table-driven behavioural model of a
+  point-to-multipoint frequency-hopping link in the 902-928 MHz ISM band, including
+  store-and-forward relays. Parameters declare their provenance and each parameter table
+  declares the validity envelope over which it was established.
+keywords:
+  - ns-3
+  - network simulation
+  - frequency hopping
+  - sub-GHz
+  - ISM band
+  - smart grid communications
+  - distribution automation
+license: GPL-2.0-only
+repository-code: "https://github.com/fsd-dantas/ns3-subghz-fhss-link"
+version: "0.0.0"
+date-released: "2026-12-09"

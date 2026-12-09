@@ -1,0 +1,40 @@
+# Assistant profile — never committed, never part of a release or submission
+CLAUDE.md
+
+# Build output (the module is built inside an ns-3 tree)
+build/
+cmake-cache/
+*.o
+*.so
+*.a
+testpy-output/
+
+# ns-3 run artifacts
+*.pcap
+*.routes
+*.flowmon
+*.xml.tmp
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Analysis output — figures are regenerated, not committed
+analysis/out/
+
+# Manuscript build
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/*.synctex.gz
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
