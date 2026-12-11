@@ -108,13 +108,14 @@ class SubGhzFhssParameterTable
     bool TryUint(const std::string& name, uint32_t* out, std::string* error) const;
     bool TryBool(const std::string& name, bool* out, std::string* error) const;
     bool TryTime(const std::string& name, Time* out, std::string* error) const;
-    bool TryUintList(const std::string& name,
-                     std::vector<uint32_t>* out,
-                     std::string* error) const;
+    bool TryUintList(const std::string& name, std::vector<uint32_t>* out, std::string* error) const;
     bool TryTimeList(const std::string& name, std::vector<Time>* out, std::string* error) const;
 
     // Optional readers: the fallback when absent, an error only when present and unparseable.
-    bool TryDoubleOr(const std::string& name, double fallback, double* out, std::string* error) const;
+    bool TryDoubleOr(const std::string& name,
+                     double fallback,
+                     double* out,
+                     std::string* error) const;
     bool TryUintOr(const std::string& name,
                    uint32_t fallback,
                    uint32_t* out,

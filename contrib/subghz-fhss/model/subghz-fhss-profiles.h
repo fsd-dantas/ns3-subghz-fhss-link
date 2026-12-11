@@ -37,17 +37,17 @@ struct SubGhzFhssRadioProfile
 {
     std::string tableId; //!< Table these values came from; travels with every result
 
-    double modemRateBps{0};        //!< Rate at the declared operating point
-    double rxSensitivityDbm{0};    //!< Level at which the declared frame error holds
-    double txPowerDbm{0};          //!< Conducted transmit power
-    double noiseFigureDb{0};       //!< Receiver noise figure
+    double modemRateBps{0};            //!< Rate at the declared operating point
+    double rxSensitivityDbm{0};        //!< Level at which the declared frame error holds
+    double txPowerDbm{0};              //!< Conducted transmit power
+    double noiseFigureDb{0};           //!< Receiver noise figure
     double frameErrorAtSensitivity{0}; //!< Frame error rate at zero margin
-    double frameErrorSlopeDb{0};   //!< Width of the logistic transition, in dB
-    double requiredSinrDb{0};      //!< Threshold applied when interference is present
+    double frameErrorSlopeDb{0};       //!< Width of the logistic transition, in dB
+    double requiredSinrDb{0};          //!< Threshold applied when interference is present
 
-    Time phyOverhead;              //!< Preamble and synchronisation per frame
-    Time ack;                      //!< Acknowledgement, charged on failure as well
-    uint32_t macOverheadBytes{0};  //!< Header and trailer bytes per frame
+    Time phyOverhead;             //!< Preamble and synchronisation per frame
+    Time ack;                     //!< Acknowledgement, charged on failure as well
+    uint32_t macOverheadBytes{0}; //!< Header and trailer bytes per frame
 
     static bool TryFromTable(const SubGhzFhssParameterTable& table,
                              SubGhzFhssRadioProfile* out,
@@ -64,20 +64,20 @@ struct SubGhzFhssMacProfile
 {
     std::string tableId;
 
-    Time mediumAccess;                 //!< Coordinated access delay charged per frame
-    uint32_t maxAttempts{1};           //!< Attempts per frame, including the first
-    uint32_t queuePackets{1};          //!< Drop-tail depth, in packets
-    bool fifoArbitration{false};       //!< True: serve the queue strictly in order
+    Time mediumAccess;                  //!< Coordinated access delay charged per frame
+    uint32_t maxAttempts{1};            //!< Attempts per frame, including the first
+    uint32_t queuePackets{1};           //!< Drop-tail depth, in packets
+    bool fifoArbitration{false};        //!< True: serve the queue strictly in order
     uint32_t fragmentThresholdBytes{0}; //!< Above this a frame is counted and dropped
-    Time staleTimeout;                 //!< Zero disables discard by waiting time
+    Time staleTimeout;                  //!< Zero disables discard by waiting time
 
-    uint32_t concatenationQueue{1};    //!< 1 disables concatenation
+    uint32_t concatenationQueue{1}; //!< 1 disables concatenation
     uint32_t concatenationMaxBytes{0};
     uint32_t concatenationSubheaderBytes{0};
 
     Time relayDelayMin;
     Time relayDelayMax;
-    bool relaySlotted{false};          //!< True: forward in the level's own opportunity
+    bool relaySlotted{false}; //!< True: forward in the level's own opportunity
     std::vector<Time> relaySlotOffsets;
 
     static bool TryFromTable(const SubGhzFhssParameterTable& table,
@@ -95,7 +95,7 @@ struct SubGhzFhssScheduleProfile
 {
     std::string tableId;
 
-    double channelLowerEdgeHz{0};  //!< Lower edge of the first channel
+    double channelLowerEdgeHz{0}; //!< Lower edge of the first channel
     double channelSpacingHz{0};
     uint32_t channelCount{0};
     double occupiedBandwidthHz{0}; //!< Occupied bandwidth of one transmission

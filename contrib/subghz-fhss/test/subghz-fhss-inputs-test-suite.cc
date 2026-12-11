@@ -210,8 +210,8 @@ class ProfilesTestCase : public TestCase
     {
         std::string error;
         NS_TEST_ASSERT_MSG_EQ(SubGhzFhssParameterTable::TryFromText(text, "t", out, &error),
-                             true,
-                             "fixture should parse, and says: " << error);
+                              true,
+                              "fixture should parse, and says: " << error);
     }
 
     template <typename Profile>
@@ -256,10 +256,9 @@ class ProfilesTestCase : public TestCase
             "@table_id = t\n@table_kind = radio\nmodem_rate_bps = 1 : datasheet\n",
             "missing",
             "a table missing a required parameter is refused");
-        Refused<SubGhzFhssRadioProfile>(
-            GoodRadio("", "@envelope.modem_rate_bps = 100000 500000\n"),
-            "envelope",
-            "a value outside its own declared envelope is refused");
+        Refused<SubGhzFhssRadioProfile>(GoodRadio("", "@envelope.modem_rate_bps = 100000 500000\n"),
+                                        "envelope",
+                                        "a value outside its own declared envelope is refused");
 
         // A zero-width error transition is a step, which no receiver has.
         {
@@ -345,9 +344,7 @@ class LinkTableTestCase : public TestCase
                               true,
                               "fixture should parse, and says: " << error);
         SubGhzFhssLinkTable links;
-        NS_TEST_ASSERT_MSG_EQ(SubGhzFhssLinkTable::TryFromTable(table, &links, &error),
-                              false,
-                              why);
+        NS_TEST_ASSERT_MSG_EQ(SubGhzFhssLinkTable::TryFromTable(table, &links, &error), false, why);
         NS_TEST_EXPECT_MSG_EQ(error.find(mentions) != std::string::npos,
                               true,
                               "the reason should name `" << mentions << "`, and says: " << error);
@@ -365,10 +362,9 @@ class LinkTableTestCase : public TestCase
 
         SubGhzFhssParameterTable table;
         std::string error;
-        NS_TEST_ASSERT_MSG_EQ(
-            SubGhzFhssParameterTable::TryFromText(good, "links", &table, &error),
-            true,
-            "the fixture parses, and says: " << error);
+        NS_TEST_ASSERT_MSG_EQ(SubGhzFhssParameterTable::TryFromText(good, "links", &table, &error),
+                              true,
+                              "the fixture parses, and says: " << error);
         SubGhzFhssLinkTable links;
         NS_TEST_ASSERT_MSG_EQ(SubGhzFhssLinkTable::TryFromTable(table, &links, &error),
                               true,

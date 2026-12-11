@@ -199,7 +199,9 @@ SubGhzFhssMacProfile::TryFromTable(const SubGhzFhssParameterTable& table,
     }
     if (p.relayDelayMin.IsStrictlyNegative() || p.relayDelayMax < p.relayDelayMin)
     {
-        return Reject(error, p.tableId, "`relay_delay_min` and `relay_delay_max` are not an interval");
+        return Reject(error,
+                      p.tableId,
+                      "`relay_delay_min` and `relay_delay_max` are not an interval");
     }
     if (p.relaySlotted && p.relaySlotOffsets.empty())
     {
@@ -289,8 +291,8 @@ SubGhzFhssScheduleProfile::TryFromTable(const SubGhzFhssParameterTable& table,
         if (channel >= p.channelCount)
         {
             std::ostringstream os;
-            os << "`hop_set` names channel " << channel << ", but the plan has "
-               << p.channelCount << " channels (0 to " << p.channelCount - 1 << ")";
+            os << "`hop_set` names channel " << channel << ", but the plan has " << p.channelCount
+               << " channels (0 to " << p.channelCount - 1 << ")";
             return Reject(error, p.tableId, os.str());
         }
     }

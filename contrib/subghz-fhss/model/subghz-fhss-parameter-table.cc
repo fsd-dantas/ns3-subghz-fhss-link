@@ -314,10 +314,7 @@ Lookup(const SubGhzFhssParameterTable& table,
 
 /** Prefixes a parse failure with the table and parameter at fault. */
 bool
-Blame(const SubGhzFhssParameterTable& table,
-      const std::string& name,
-      bool ok,
-      std::string* error)
+Blame(const SubGhzFhssParameterTable& table, const std::string& name, bool ok, std::string* error)
 {
     if (!ok && error)
     {

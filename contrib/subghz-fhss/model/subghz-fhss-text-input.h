@@ -79,9 +79,7 @@ bool SubGhzFhssParseBool(const std::string& s, bool* out, std::string* error);
  */
 bool SubGhzFhssParseTime(const std::string& s, Time* out, std::string* error);
 
-bool SubGhzFhssParseUintList(const std::string& s,
-                             std::vector<uint32_t>* out,
-                             std::string* error);
+bool SubGhzFhssParseUintList(const std::string& s, std::vector<uint32_t>* out, std::string* error);
 bool SubGhzFhssParseTimeList(const std::string& s, std::vector<Time>* out, std::string* error);
 
 /** Parses three coordinates in metres. */
