@@ -1,6 +1,10 @@
 build_lib(
   LIBNAME subghz-fhss
   SOURCE_FILES
+    model/subghz-fhss-text-input.cc
+    model/subghz-fhss-parameter-table.cc
+    model/subghz-fhss-profiles.cc
+    model/subghz-fhss-link-table.cc
     model/subghz-fhss-link-model.cc
     model/fhss-hop-sequence.cc
     model/subghz-fhss-spectrum-value-helper.cc
@@ -8,6 +12,10 @@ build_lib(
     model/subghz-fhss-net-device.cc
     helper/subghz-fhss-helper.cc
   HEADER_FILES
+    model/subghz-fhss-text-input.h
+    model/subghz-fhss-parameter-table.h
+    model/subghz-fhss-profiles.h
+    model/subghz-fhss-link-table.h
     model/subghz-fhss-link-model.h
     model/fhss-hop-sequence.h
     model/subghz-fhss-spectrum-value-helper.h
@@ -22,4 +30,5 @@ build_lib(
     ${libmobility}
   TEST_SOURCES
     test/subghz-fhss-test-suite.cc
+    test/subghz-fhss-inputs-test-suite.cc
 )
