@@ -8,6 +8,7 @@
  * downstream level wrong by a constant nobody would notice.
  */
 
+#include "ns3/abort.h"
 #include "ns3/constant-position-mobility-model.h"
 #include "ns3/propagation-loss-model.h"
 #include "ns3/subghz-fhss-level-source.h"
@@ -210,17 +211,23 @@ class LevelSourceTestCase : public TestCase
     }
 
   private:
-    SubGhzFhssLinkTable Links(const std::string& text)
+    /**
+     * Builds a link table from \p text, for use as a fixture.
+     *
+     * A fixture that does not parse is a defect in this test rather than a result about
+     * the module, so it aborts instead of reporting a failure. The NS_TEST macros are also
+     * unusable here: they expand to a bare `return`, which a function returning a value
+     * cannot do. Refusals of malformed input are the input suite's subject, not this one's.
+     */
+    static SubGhzFhssLinkTable Links(const std::string& text)
     {
         SubGhzFhssParameterTable raw;
         std::string error;
-        NS_TEST_ASSERT_MSG_EQ(SubGhzFhssParameterTable::TryFromText(text, "links", &raw, &error),
-                              true,
-                              "fixture parses, and says: " << error);
+        NS_ABORT_MSG_UNLESS(SubGhzFhssParameterTable::TryFromText(text, "links", &raw, &error),
+                            "the fixture does not parse: " << error);
         SubGhzFhssLinkTable links;
-        NS_TEST_ASSERT_MSG_EQ(SubGhzFhssLinkTable::TryFromTable(raw, &links, &error),
-                              true,
-                              "fixture applies, and says: " << error);
+        NS_ABORT_MSG_UNLESS(SubGhzFhssLinkTable::TryFromTable(raw, &links, &error),
+                            "the fixture does not apply: " << error);
         return links;
     }
 
