@@ -99,8 +99,30 @@ jobs:
       - name: Build
         run: cd "$HOME/ns3/current" && ./ns3 build
 
+      # Every suite this module declares must run. `test.py -s <name>` takes one exact
+      # name, so naming a single suite silently stops exercising the others as soon as a
+      # second one is added — the failure mode is a green gate that tests less than it
+      # did. The list is therefore derived from the sources, and an empty list, or a suite
+      # the runner does not know, fails the job.
       - name: Test
-        run: cd "$HOME/ns3/current" && ./test.py -s subghz-fhss
+        run: |
+          set -eu
+          suites=$(grep -ho 'TestSuite("[^"]*"' contrib/subghz-fhss/test/*.cc \
+                   | sed 's/.*TestSuite("//; s/"$//' | sort -u)
+          if [ -z "$suites" ]; then
+            echo "no test suites found in contrib/subghz-fhss/test/" >&2
+            exit 1
+          fi
+          echo "suites declared in the sources:"
+          echo "$suites" | sed 's/^/  /'
+          cd "$HOME/ns3/current"
+          echo "suites the runner knows:"
+          ./build/utils/ns3.*-test-runner-optimized --print-test-name-list 2>/dev/null \
+            | grep '^subghz-fhss' | sed 's/^/  /' || echo "  (could not list)"
+          for suite in $suites; do
+            echo "== $suite"
+            ./test.py -s "$suite"
+          done
 
   image:
     name: Container image
