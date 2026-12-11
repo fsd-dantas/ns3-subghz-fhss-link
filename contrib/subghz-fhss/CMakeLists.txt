@@ -5,7 +5,7 @@ build_lib(
     model/subghz-fhss-parameter-table.cc
     model/subghz-fhss-profiles.cc
     model/subghz-fhss-link-table.cc
-    model/subghz-fhss-link-model.cc
+    model/subghz-fhss-topology.cc
     model/fhss-hop-sequence.cc
     model/subghz-fhss-spectrum-value-helper.cc
     model/subghz-fhss-spectrum-phy.cc
@@ -16,7 +16,7 @@ build_lib(
     model/subghz-fhss-parameter-table.h
     model/subghz-fhss-profiles.h
     model/subghz-fhss-link-table.h
-    model/subghz-fhss-link-model.h
+    model/subghz-fhss-topology.h
     model/fhss-hop-sequence.h
     model/subghz-fhss-spectrum-value-helper.h
     model/subghz-fhss-spectrum-phy.h
@@ -31,4 +31,5 @@ build_lib(
   TEST_SOURCES
     test/subghz-fhss-test-suite.cc
     test/subghz-fhss-inputs-test-suite.cc
+    test/subghz-fhss-topology-test-suite.cc
 )

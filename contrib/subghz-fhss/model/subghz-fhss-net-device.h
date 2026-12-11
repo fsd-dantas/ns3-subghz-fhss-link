@@ -12,8 +12,8 @@
 #ifndef SUBGHZ_FHSS_NET_DEVICE_H
 #define SUBGHZ_FHSS_NET_DEVICE_H
 
-#include "subghz-fhss-link-model.h"
 #include "subghz-fhss-spectrum-phy.h"
+#include "subghz-fhss-topology.h"
 
 #include "ns3/mac48-address.h"
 #include "ns3/net-device.h"
@@ -136,7 +136,7 @@ class SubGhzFhssNetDevice : public NetDevice
     Ptr<SubGhzFhssNetDevice> NextHop(Mac48Address dst) const;
 
     std::string m_name;
-    SubGhzFhssRole m_role{SubGhzFhssRole::Remote};
+    SubGhzFhssRole m_role{SubGhzFhssRole::ENDPOINT};
     uint32_t m_relayLevel{0};
     bool m_deliverUp{true};
     Ptr<SubGhzFhssSpectrumPhy> m_phy;

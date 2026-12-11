@@ -19,7 +19,7 @@ main(int argc, char* argv[])
     std::string table;
 
     CommandLine cmd(__FILE__);
-    cmd.AddValue("table", "Path to the link-model parameter table", table);
+    cmd.AddValue("table", "Path to a parameter table", table);
     cmd.Parse(argc, argv);
 
     NS_ABORT_MSG("fhss-tree-example: the subghz-fhss model is not implemented yet");
