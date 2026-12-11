@@ -20,6 +20,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Build dependencies of ns-3, without recommends so that the set is the stated one.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
+      bzip2 \
       ca-certificates \
       cmake \
       g++ \
@@ -36,8 +37,10 @@ RUN apt-get update \
 # The tree lives at a version-independent path, so that nothing downstream of here has to
 # know the release number; the number itself is recorded for whoever asks later.
 WORKDIR /opt/ns3
+# The decompressor is named rather than left to tar, which prefers lbzip2 when it may
+# choose and then fails if lbzip2 is not installed.
 RUN wget -q "https://www.nsnam.org/releases/ns-${NS3_VERSION}.tar.bz2" \
- && tar xf "ns-${NS3_VERSION}.tar.bz2" \
+ && tar --use-compress-program=bzip2 -xf "ns-${NS3_VERSION}.tar.bz2" \
  && mv "ns-${NS3_VERSION}" current \
  && rm "ns-${NS3_VERSION}.tar.bz2" \
  && echo "${NS3_VERSION}" > /opt/ns3/NS3_VERSION

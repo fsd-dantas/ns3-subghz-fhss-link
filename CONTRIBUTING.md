@@ -40,9 +40,20 @@ Comments and identifiers in English.
 
 ## Tests
 
+Needing no compiler or ns-3 tree on your machine:
+
+```sh
+make image-test
+```
+
+Or, in a tree you already keep:
+
 ```sh
 cd "$NS3_DIR" && ./ns3 build && ./test.py -s subghz-fhss
 ```
+
+Continuous integration runs the same build on a clean runner, so a change that depends on
+something installed only on your machine fails there rather than reaching anyone else.
 
 A change to the model must either keep existing traces identical or explain in the pull
 request why the trace changed. Determinism matters: the same seed and run number must
