@@ -45,6 +45,27 @@ measurements become a simulable access layer, so that the mechanistic question c
 asked in simulation and the correspondence between the two environments becomes an object
 of declared calibration rather than an assumption.
 
+## Research claims
+
+The module exists to settle three questions, stated as hypotheses with the condition that
+would refute each one and the threshold that decides, fixed before the deciding data
+exists. They are registered in [`docs/hypotheses.md`](docs/hypotheses.md), which is
+append-only:
+
+- **H1** — when networks share the band, does a spectrum-level model predict coexistence
+  better than a single-collision-domain one? The cheaper abstraction is pre-committed as
+  the reported answer if it turns out to be sufficient.
+- **H2** — are the medium-access parameters identifiable from the outcomes a commercial
+  radio exposes, or only with a wideband occupancy capture added?
+- **H3** — do parameters calibrated on some network shapes predict a shape withheld from
+  the calibration, without refitting? Generality of expression follows from making shape an
+  input; generality of validity does not, and this is the test of it.
+
+**On terminology.** In the taxonomy this field uses, a *digital model* has no automatic
+data flow, a *digital shadow* has automatic flow from the physical system, and a *digital
+twin* has it in both directions [Kritzinger2018]. Measurements reach this model as released
+artifacts, moved by a person, so it is a digital model and is described as one here.
+
 ## Scope
 
 **Modelled**
