@@ -2,8 +2,9 @@
 NS3_DIR ?= /opt/ns3/ns-3.49
 CLANG_FORMAT ?= clang-format
 MODULE  := subghz-fhss
+IMAGE   ?= subghz-fhss
 
-.PHONY: help install build test format format-check clean
+.PHONY: help install build test format format-check image image-test clean
 
 help:
 	@echo "install       copy contrib/$(MODULE) into \$$NS3_DIR/contrib/"
@@ -11,6 +12,8 @@ help:
 	@echo "test          run the module test suite"
 	@echo "format        apply clang-format in place"
 	@echo "format-check  fail if any file is not formatted"
+	@echo "image         build the container image from the Dockerfile"
+	@echo "image-test    run the module test suite inside that image"
 	@echo ""
 	@echo "NS3_DIR is $(NS3_DIR), CLANG_FORMAT is $(CLANG_FORMAT)"
 
@@ -24,6 +27,13 @@ build: install
 
 test:
 	cd "$(NS3_DIR)" && ./test.py -s $(MODULE)
+
+# Needs only a container runtime: no ns-3 tree and no compiler on the host.
+image:
+	docker build -t $(IMAGE) .
+
+image-test: image
+	docker run --rm $(IMAGE)
 
 format:
 	find contrib -name '*.cc' -o -name '*.h' | xargs $(CLANG_FORMAT) -i
