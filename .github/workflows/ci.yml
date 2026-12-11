@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # Keep in step with the Dockerfile and with the requirement stated in the README.
+  NS3_VERSION: '3.49'
+  # Only what this module needs; ns-3 resolves the transitive dependencies itself.
+  NS3_MODULES: 'subghz-fhss;internet;applications;flow-monitor;stats;propagation;mobility;spectrum'
+
 jobs:
   format:
     name: clang-format
@@ -35,12 +41,94 @@ jobs:
       - run: pip install cffconvert
       - run: cffconvert --validate
 
-  # The ns-3 build job is deliberately absent while the model is a skeleton: the
-  # library has declared interfaces without definitions and will not link, and a
-  # permanently red job teaches a team to ignore red jobs. Enable it in the same pull
-  # request that makes the module link, with:
-  #
-  #   - clone ns-3 at the pinned release
-  #   - cp -r contrib/subghz-fhss "$NS3_DIR/contrib/"
-  #   - ./ns3 configure --enable-tests --enable-examples && ./ns3 build
-  #   - ./test.py -s subghz-fhss
+  build:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates cmake g++ libgsl-dev libsqlite3-dev libxml2-dev \
+            ninja-build pkg-config python3 python3-dev wget
+
+      # The upstream tree is cached on its own, without this module in it, and saved even
+      # when a later step fails. A compile error in the module must not cost half an hour
+      # of rebuilding ns-3 on the next attempt.
+      - name: Restore upstream ns-3 tree
+        id: ns3-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/ns3
+          key: ns3-${{ env.NS3_VERSION }}-ubuntu24-v1
+
+      - name: Fetch and build upstream ns-3
+        if: steps.ns3-cache.outputs.cache-hit != 'true'
+        run: |
+          set -eu
+          mkdir -p "$HOME/ns3"
+          cd "$HOME/ns3"
+          wget -q "https://www.nsnam.org/releases/ns-${NS3_VERSION}.tar.bz2"
+          tar xf "ns-${NS3_VERSION}.tar.bz2"
+          mv "ns-${NS3_VERSION}" current
+          rm "ns-${NS3_VERSION}.tar.bz2"
+          cd current
+          ./ns3 configure --enable-modules "internet;applications;flow-monitor;stats;propagation;mobility;spectrum" -d optimized
+          ./ns3 build
+
+      - name: Save upstream ns-3 tree
+        if: always() && steps.ns3-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/ns3
+          key: ns3-${{ env.NS3_VERSION }}-ubuntu24-v1
+
+      - name: Install the module into the tree
+        run: |
+          set -eu
+          rm -rf "$HOME/ns3/current/contrib/subghz-fhss"
+          cp -r contrib/subghz-fhss "$HOME/ns3/current/contrib/"
+
+      - name: Configure
+        run: |
+          cd "$HOME/ns3/current"
+          ./ns3 configure --enable-tests --enable-examples --enable-modules "$NS3_MODULES" -d optimized
+
+      - name: Build
+        run: cd "$HOME/ns3/current" && ./ns3 build
+
+      - name: Test
+        run: cd "$HOME/ns3/current" && ./test.py -s subghz-fhss
+
+  image:
+    name: Container image
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to the registry
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Built from the recipe in this repository, on a runner that holds nothing else.
+      # Published only from main; a pull request proves the recipe still builds.
+      - name: Build and publish
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/${{ github.repository }}:latest
+          build-args: NS3_VERSION=${{ env.NS3_VERSION }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

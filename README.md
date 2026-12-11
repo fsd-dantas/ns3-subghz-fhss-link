@@ -119,13 +119,30 @@ paper/                manuscript sources
 
 ## Building
 
-The module is built as part of an ns-3 source tree:
+Nothing but a container runtime is needed. The image carries a pinned upstream ns-3
+release with the module built into it:
 
 ```sh
-git clone <this repository> ns3-subghz-fhss-link
-cp -r ns3-subghz-fhss-link/contrib/subghz-fhss "$NS3_DIR/contrib/"
-cd "$NS3_DIR" && ./ns3 configure --enable-tests --enable-examples && ./ns3 build
-./test.py -s subghz-fhss
+docker run --rm ghcr.io/fsd-dantas/ns3-subghz-fhss-link:latest
+```
+
+To build that image from this repository rather than pulling it:
+
+```sh
+git clone https://github.com/fsd-dantas/ns3-subghz-fhss-link
+cd ns3-subghz-fhss-link
+make image-test
+```
+
+The image is built from [`Dockerfile`](Dockerfile) and from the upstream release it names,
+by the same recipe continuous integration runs. It is never captured from a configured
+machine, so what is in it can be read off the recipe.
+
+If you already keep an ns-3 tree, the module installs into it instead:
+
+```sh
+make build NS3_DIR=/path/to/ns-3    # install, configure and build
+make test  NS3_DIR=/path/to/ns-3    # run the module's suite
 ```
 
 `make help` lists the convenience targets. Requires ns-3.49 or later.

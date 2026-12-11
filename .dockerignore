@@ -1,0 +1,12 @@
+# The build context is the module and nothing else; everything here would only invalidate
+# the layer cache without reaching the image.
+.git
+.github
+analysis
+data
+docs
+paper
+*.md
+Makefile
+CITATION.cff
+LICENSE
