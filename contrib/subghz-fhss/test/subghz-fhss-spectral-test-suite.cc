@@ -147,6 +147,58 @@ class SpectrumValueHelperTestCase : public TestCase
 
 /**
  * \ingroup subghz-fhss-test
+ * The edge channels of the plan, where power can be lost without anyone noticing.
+ *
+ * An occupied bandwidth wider than the channel spacing spills past the first and last
+ * channels. If the band structure stopped at the plan, the spill would be dropped and the
+ * density would integrate to less than the requested power — on two channels out of
+ * twenty-five, in a quantity nobody would think to look for. A guard band at each end
+ * keeps the integral exact; an occupied bandwidth wider than the guard is refused by the
+ * constructor rather than clipped, which is not exercised here because the refusal aborts.
+ */
+class SpectrumEdgeChannelTestCase : public TestCase
+{
+  public:
+    SpectrumEdgeChannelTestCase()
+        : TestCase("Power is conserved on the edge channels when a transmission is wider than "
+                   "the spacing")
+    {
+    }
+
+  private:
+    void DoRun() override
+    {
+        const double lowerEdge = 902e6;
+        const double spacing = 200e3;
+        const uint32_t channels = 25;
+        // Wider than the spacing, so each transmission overlaps its neighbours and, on the
+        // edge channels, reaches past the plan.
+        const double occupied = 500e3;
+        const SubGhzFhssSpectrumValueHelper helper(lowerEdge, spacing, channels, occupied);
+
+        const double want = DbmToWatt(20.0);
+        for (const uint32_t channel : {0u, 1u, 12u, channels - 2, channels - 1})
+        {
+            const double got = IntegratePower(helper.CreateTxPowerSpectralDensity(20.0, channel));
+            NS_TEST_EXPECT_MSG_EQ_TOL(got,
+                                      want,
+                                      want * 1e-9,
+                                      "channel " << channel << " should carry " << want
+                                                 << " W like any other, and carries " << got);
+        }
+
+        // The guard band is part of the plan and not of the device: a narrow and a wide
+        // transmitter must land on the same spectrum model, or ns-3 would refuse to add
+        // their densities together and unlike devices could never interfere.
+        const SubGhzFhssSpectrumValueHelper narrow(lowerEdge, spacing, channels, 180e3);
+        NS_TEST_EXPECT_MSG_EQ(narrow.GetSpectrumModel()->GetUid(),
+                              helper.GetSpectrumModel()->GetUid(),
+                              "occupied bandwidth must not change the band structure");
+    }
+};
+
+/**
+ * \ingroup subghz-fhss-test
  * The two sources of receive level.
  */
 class LevelSourceTestCase : public TestCase
@@ -263,6 +315,7 @@ class SubGhzFhssSpectralTestSuite : public TestSuite
         : TestSuite("subghz-fhss-spectral", Type::UNIT)
     {
         AddTestCase(new SpectrumValueHelperTestCase, TestCase::Duration::QUICK);
+        AddTestCase(new SpectrumEdgeChannelTestCase, TestCase::Duration::QUICK);
         AddTestCase(new LevelSourceTestCase, TestCase::Duration::QUICK);
     }
 };

@@ -38,6 +38,24 @@ constexpr uint32_t SUB_BANDS_PER_CHANNEL = 4;
 constexpr double THERMAL_NOISE_W_PER_HZ = 1.38064852e-23 * 290.0;
 
 /**
+ * Channels' worth of guard band modelled beyond each end of the plan.
+ *
+ * An occupied bandwidth wider than the channel spacing spills past the edge channels. With
+ * the band structure stopping at the plan, that spill would fall outside the model and be
+ * dropped, so the density would integrate to less than the power asked for — on the first
+ * and last channels only, and silently. A margin at each end makes the spill
+ * representable.
+ *
+ * The margin belongs to the plan and not to the device: it must not depend on the occupied
+ * bandwidth. Two helpers that disagreed about the band structure would build densities on
+ * different spectrum models, and ns-3 refuses arithmetic across models, so devices of
+ * unlike occupied bandwidth could never interfere — which is the whole point of modelling
+ * heterogeneous devices. The admissible occupied bandwidth is bounded by this margin
+ * instead, and the constructor refuses anything wider.
+ */
+constexpr uint32_t GUARD_CHANNELS = 1;
+
+/**
  * Returns the one spectrum model for a plan, building it once.
  *
  * Two SpectrumModel instances with identical bands are *not* interchangeable in ns-3:
@@ -60,12 +78,14 @@ ModelForPlan(double lowerEdgeHz, double spacingHz, uint32_t channels)
     }
 
     const double width = spacingHz / SUB_BANDS_PER_CHANNEL;
+    const uint32_t count = (channels + 2 * GUARD_CHANNELS) * SUB_BANDS_PER_CHANNEL;
+    const double firstEdge = lowerEdgeHz - GUARD_CHANNELS * spacingHz;
     Bands bands;
-    bands.reserve(static_cast<std::size_t>(channels) * SUB_BANDS_PER_CHANNEL);
-    for (uint32_t i = 0; i < channels * SUB_BANDS_PER_CHANNEL; ++i)
+    bands.reserve(count);
+    for (uint32_t i = 0; i < count; ++i)
     {
         BandInfo band;
-        band.fl = lowerEdgeHz + i * width;
+        band.fl = firstEdge + i * width;
         band.fh = band.fl + width;
         band.fc = band.fl + width / 2;
         bands.push_back(band);
@@ -91,6 +111,16 @@ SubGhzFhssSpectrumValueHelper::SubGhzFhssSpectrumValueHelper(double lowerEdgeHz,
     NS_ABORT_MSG_UNLESS(spacingHz > 0, "the channel spacing must be positive");
     NS_ABORT_MSG_UNLESS(channels > 0, "a plan needs at least one channel");
     NS_ABORT_MSG_UNLESS(occupiedBandwidthHz > 0, "the occupied bandwidth must be positive");
+    // Refused rather than clipped: a density that quietly integrates to less than the
+    // requested power would bias exactly the coexistence results this layer exists to
+    // produce, and only on the edge channels, where nobody would look for it.
+    const double widest = (1 + 2 * GUARD_CHANNELS) * spacingHz;
+    NS_ABORT_MSG_IF(occupiedBandwidthHz > widest,
+                    "an occupied bandwidth of " << occupiedBandwidthHz << " Hz exceeds the "
+                                                << widest << " Hz this plan can represent "
+                                                << "(spacing " << spacingHz << " Hz plus "
+                                                << GUARD_CHANNELS << " guard channel(s) each "
+                                                << "side); widen the guard band");
     m_model = ModelForPlan(lowerEdgeHz, spacingHz, channels);
 }
 
