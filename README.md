@@ -8,10 +8,13 @@
 
 ## What this is
 
-An [ns-3](https://www.nsnam.org/) contrib module that models a point-to-multipoint,
-frequency-hopping link in the 902–928 MHz ISM band, including store-and-forward relays.
-The model is driven entirely by versioned parameter tables: topology, levels and timing
-arrive from configuration, never from the source.
+An [ns-3](https://www.nsnam.org/) contrib module that models frequency-hopping networks
+in the 902–928 MHz ISM band — coordinated access, store-and-forward relaying, and the
+coexistence of independent networks in the same band. The model is driven entirely by
+versioned parameter tables and a topology descriptor: network shape, levels and timing
+arrive from configuration, never from the source. Any network the descriptor can express
+is a network the model can run; see [`ROADMAP.md`](ROADMAP.md) for how much of that is
+built.
 
 It is a **behavioural** model. It aims to reproduce observable link outcomes — frame
 success against receive level, retransmission, queueing, airtime, per-hop latency and
@@ -53,7 +56,15 @@ of declared calibration rather than an assumption.
 - Per-hop automatic repeat request with a configurable attempt limit
 - Drop-tail queueing, packet concatenation and stale-packet discard
 - Layer-2 store-and-forward relaying with per-level forwarding opportunities
-- Coexistence of more than one network in the same band
+- Coexistence of any number of independent networks in the same band, interference
+  following from their schedules and spectra rather than from an assumption
+- Arbitrary network shape — any depth of relaying, any fanout — from a validated
+  descriptor rather than from a scenario program
+- Heterogeneous devices within one scenario: differing modem rate, transmit power, hop set
+  and dwell phase
+- Receive levels either tabulated from measurement or computed from a propagation model,
+  the choice declared in the provenance
+- Devices in motion, with levels re-evaluated as positions change
 
 **Not modelled**
 
@@ -90,8 +101,11 @@ access path. Artifacts consumed are recorded in [`data/README.md`](data/README.m
 their source identifiers, so that any figure in the paper can be traced to the release it
 came from.
 
-Running the model needs no access to the laboratory. Reproducing the *calibration* needs
-the released measurement artifacts, and nothing more.
+Running the model needs no access to the laboratory: the published image and the shipped
+descriptors are sufficient. Reproducing a *calibration* needs the published measurement
+artifacts, and nothing beyond them — every claim made here rests on a table published
+alongside it. See [`ROADMAP.md`](ROADMAP.md#infrastructure-and-independence) for the rules
+that keep that dependency from becoming an entanglement.
 
 ## Layout
 
@@ -99,7 +113,7 @@ the released measurement artifacts, and nothing more.
 contrib/subghz-fhss/   the ns-3 module: model, helper, tests, examples, documentation
 analysis/             analysis and figure generation for the paper
 data/                 record of released artifacts consumed (provenance, not bulk data)
-docs/                 model documentation and bibliography
+docs/                 model specification, architecture and bibliography
 paper/                manuscript sources
 ```
 

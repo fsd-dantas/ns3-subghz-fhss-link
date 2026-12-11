@@ -6,10 +6,15 @@ disagreement is a bug.
 
 ## What is being modelled
 
-A point-to-multipoint network in the 902-928 MHz ISM band: one coordinating access point,
-remote endpoints, and store-and-forward relays that extend reach by receiving a whole
-frame and re-transmitting it. The network hops across a set of channels, residing on each
-for a dwell time.
+Frequency-hopping networks in the 902-928 MHz ISM band. A network has one coordinator,
+endpoints, and store-and-forward relays that extend reach by receiving a whole frame and
+re-transmitting it; it hops across a set of channels, residing on each for a dwell time.
+Depth of relaying and fanout are arbitrary, devices within a network need not be alike,
+and any number of such networks may occupy the band at once.
+
+The shape of a network is an input — a descriptor, validated on load — not something a
+scenario program expresses in code. [`architecture.md`](architecture.md) states how that
+input is structured and which class answers for which part of the behaviour below.
 
 The model is behavioural. It reproduces observable link outcomes — frame success against
 receive level, retransmission, queueing, airtime, per-hop latency, throughput — and makes
