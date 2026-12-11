@@ -36,6 +36,16 @@ frequency, and requires no code that knows how many networks exist. A bespoke ch
 with a single collision domain would have to be rewritten to admit the second network;
 this cannot, because it never assumed the first.
 
+**D1a — The medium is reached through an interface, with two implementations.** D1 is a
+claim, not a fact: if networks rarely overlap in time and frequency, the cheaper
+single-collision-domain abstraction may predict coexistence just as well. That is
+[H1](hypotheses.md#h1--abstraction-error), and it is answerable only if both abstractions
+live behind one interface, selected by a parameter, with schedules, queueing, repeat
+request, level source and seeds held identical. Two programs cannot be compared; one
+program in two configurations can. The physical and access layers therefore talk to a
+`Medium`, never to the channel directly — written the other way, admitting the comparator
+later means rewriting both.
+
 **D2 — Topology is a validated object, not pointer wiring.** A `TopologyDescriptor` is
 loaded, checked and then consulted. Building a network by calling `SetParent` and
 `AddChild` from a helper makes the topology un-inspectable, un-serialisable and
@@ -47,10 +57,13 @@ belongs to a device class, what belongs to a medium-access configuration, what b
 a network's channel schedule, and what belongs to a pair of devices. A single flat table
 cannot express two different radios in one scenario, which is capability 3.
 
-**D4 — Receive levels come from an interface with a time argument.** `LevelSource` answers
-"loss between A and B at time t". A tabulated backend ignores `t`; a propagation backend
-uses positions at `t`. Mobility therefore becomes a property of a backend rather than a
-change to the model, and a topology that was never measured is as runnable as one that was.
+**D4 — Receive levels come from an interface over device pair, channel and time.**
+`LevelSource` answers "loss between A and B, on channel c, at time t". A tabulated backend
+may ignore both `c` and `t`; a propagation backend uses positions at `t`; a fading backend
+uses both. Mobility and frequency-selective fading therefore become properties of a backend
+rather than changes to the model, and a topology that was never measured is as runnable as
+one that was. Both arguments are in the signature from the first implementation: they are
+free now and pervasive to add once every caller exists.
 
 **D5 — Medium access is its own class.** Queueing, concatenation, repeat request and
 discard-by-waiting are mechanisms with their own state and their own tests. Leaving them
@@ -69,8 +82,23 @@ derives its streams from it. Adding a network, or a device, must not perturb the
 the ones already there, or no two scenarios are comparable.
 
 **D9 — Tables are immutable and self-describing.** Identifier, provenance per parameter,
-validity envelope, and a `calibrated` mark. The loader aborts on an unknown key rather
-than half-applying a table written for another version.
+validity envelope, and a `calibrated` mark. The loader refuses an unknown key rather than
+half-applying a table written for another version.
+
+**D10 — A rejection is returned, not raised.** Every loader and validator has a form that
+returns the reason it refused, and an entry point that aborts with that reason. A loader
+that only aborts cannot have its refusals tested: the first one ends the test process, so
+at most one rejection per binary is assertable, and a layer whose whole purpose is to
+refuse bad input would ship with its refusals unexercised. Users keep the loud failure; the
+suite gets to assert on the message.
+
+**D11 — Output separates what hardware can observe from what only the simulation knows.**
+Frame outcomes, retry counts and discards are observable on a device of this class; channel
+occupancy, medium-access time and per-dwell state are not.
+[H2](hypotheses.md#h2--identifiability) asks whether the observable set alone identifies
+the access parameters, which requires a calibration to be run with the latent set
+*withheld*. That is only possible if the tier is a property of each quantity in the output
+rather than something a reader infers.
 
 ## Classes
 
@@ -88,7 +116,7 @@ a simulation.
 | `LinkTable` | Level or loss per ordered device pair, each entry declaring its provenance |
 | `TopologyDescriptor` | Devices, networks, roles, parent relations, device-class references, positions; the whole shape as data |
 | `TopologyValidator` | Rejects a descriptor that is not runnable, naming the offending input |
-| `LevelSource` | Interface: loss between two devices at a time |
+| `LevelSource` | Interface: loss between two devices, on a channel, at a time |
 | `TabulatedLevelSource` | `LevelSource` over a `LinkTable` |
 | `PropagationLevelSource` | `LevelSource` over ns-3 propagation loss models and positions |
 
@@ -103,6 +131,9 @@ a simulation.
 | `SubGhzFhssNetDevice` | The ns-3 `NetDevice` contract and nothing else | keep, thinned |
 | `SubGhzFhssForwarding` | Next hop from the descriptor | new |
 | `SubGhzFhssNetwork` | One coordinated network: schedule, membership, random-stream base | new |
+| `SubGhzFhssMedium` | Interface the physical layer transmits and receives through (D1a) | new |
+| `SubGhzFhssSpectrumMedium` | Shared spectrum channel; interference from overlap | new |
+| `SubGhzFhssSingleDomainMedium` | One frame in the air at a time; the comparator of H1 | new |
 
 ### Layer 3 — Assembly
 
@@ -147,6 +178,30 @@ mac: mac-default
 `levels.source` selects the backend of D4: `table` names a `LinkTable` and ignores
 positions; `propagation` names a loss model and uses them. A descriptor may not supply
 both.
+
+**What the module reads.** The form above is an *authoring* form. The module itself reads a
+line-oriented text format with dotted keys, parsed with the standard library alone, so that
+building it — and offering parts of it upstream — obliges nobody to install a parser. The
+same descriptor as the module reads it:
+
+```
+@schema_version = 1
+@descriptor_id  = example-two-networks
+network.net-a.schedule    = schedule-25ch-fast
+network.net-a.coordinator = a-ap
+device.a-ap.network  = net-a
+device.a-ap.role     = coordinator
+device.a-ap.class    = radio-high
+device.a-ap.position = 0 0 10
+device.a-r1.parent   = a-ap
+levels.source = propagation
+levels.model  = log-distance
+mac = mac-default
+```
+
+A parameter table uses the same reader, and additionally requires an origin on every
+parameter line. Converting the authoring form to this one is a repository tool, not part of
+the module.
 
 ### Validation
 
