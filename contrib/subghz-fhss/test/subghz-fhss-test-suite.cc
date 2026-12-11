@@ -3,10 +3,10 @@
  *
  * Test suite of the subghz-fhss module.
  *
- * Only FhssHopSequence is implemented so far, so only its arithmetic is asserted here.
- * Cases for the link-model loader, the spectral densities, the PHY and the MAC are
- * listed as they are written, so that the suite grows with the model rather than after
- * it.
+ * The input layer has its own suites; this one covers the model classes. Only
+ * FhssHopSequence is implemented so far, so only its arithmetic is asserted here. The
+ * cases still to come are listed below, so that the suite grows with the model rather
+ * than after it.
  */
 
 #include "ns3/fhss-hop-sequence.h"
@@ -81,7 +81,6 @@ class SubGhzFhssTestSuite : public TestSuite
         : TestSuite("subghz-fhss", Type::UNIT)
     {
         AddTestCase(new FhssHopSequenceTestCase, TestCase::Duration::QUICK);
-        // TODO: link-model loader rejects an unknown key and an out-of-range value.
         // TODO: transmit density integrates to the requested power on the right channel.
         // TODO: two networks on overlapping channels interfere; on disjoint ones they do not.
         // TODO: attempt limit, stale discard and concatenation boundaries.

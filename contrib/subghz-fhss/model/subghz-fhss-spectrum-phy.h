@@ -13,7 +13,7 @@
 #define SUBGHZ_FHSS_SPECTRUM_PHY_H
 
 #include "fhss-hop-sequence.h"
-#include "subghz-fhss-link-model.h"
+#include "subghz-fhss-profiles.h"
 #include "subghz-fhss-spectrum-value-helper.h"
 
 #include "ns3/event-id.h"
@@ -72,8 +72,10 @@ class SubGhzFhssSpectrumPhy : public SpectrumPhy
     Ptr<Object> GetAntenna() const override;
     void StartRx(Ptr<SpectrumSignalParameters> params) override;
 
-    /** Installs the link model, the channel plan, the hop sequence and the error stream. */
-    void Configure(const SubGhzFhssLinkModel& model,
+    /** Installs the device's radio profile, its network's schedule, the hop sequence and
+     * the error stream. */
+    void Configure(const SubGhzFhssRadioProfile& radio,
+                   const SubGhzFhssScheduleProfile& schedule,
                    Ptr<FhssHopSequence> sequence,
                    Ptr<UniformRandomVariable> errorStream);
 
@@ -83,7 +85,7 @@ class SubGhzFhssSpectrumPhy : public SpectrumPhy
      */
     bool StartTx(Ptr<Packet> frame, uint32_t payloadBytes);
 
-    /** Air time of a frame carrying \p payloadBytes, at the model's rate. */
+    /** Air time of a frame carrying \p payloadBytes, at the profile's rate. */
     Time FrameDuration(uint32_t payloadBytes) const;
 
     SubGhzFhssPhyState GetState() const;
@@ -104,7 +106,8 @@ class SubGhzFhssSpectrumPhy : public SpectrumPhy
     Ptr<SpectrumChannel> m_channel;
     Ptr<FhssHopSequence> m_sequence;
     Ptr<UniformRandomVariable> m_errorStream;
-    SubGhzFhssLinkModel m_model;
+    SubGhzFhssRadioProfile m_radio;
+    SubGhzFhssScheduleProfile m_schedule;
     SubGhzFhssPhyState m_state{SubGhzFhssPhyState::Idle};
     EventId m_endEvent;
     TracedCallback<uint32_t, double, double, bool> m_frameOutcomeTrace;
